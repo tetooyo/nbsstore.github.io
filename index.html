@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827">
-<title>NotebookShym — ноутбуки и комплектующие</title>
+<title>NotebookShym — iOS 7 Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -233,6 +233,116 @@ body[data-theme="dark"] .danger{background:linear-gradient(180deg,#ffb9ad,#c94e5
 body[data-theme="dark"] .status{color:#ffb4a9}
 @media(max-width:700px){.aero-sun{width:210px;height:210px;right:-50px;top:18%}.aero-cloud{transform:scale(.55)}.bubble{opacity:.65}.hero-tag{display:none}}
 @media(prefers-reduced-motion:reduce){.bubble{animation:none}.product,.btn{transition:none}}
+
+
+/* ===== iOS 7 inspired edition ===== */
+html{min-height:100%;background:#f2f2f7}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#1c1c1e;
+ background:linear-gradient(180deg,#f7f7f7 0%,#e9e9ee 100%);background-attachment:fixed;
+ -webkit-font-smoothing:antialiased}
+body:before,body:after{display:none!important}
+.aero-scene{display:none!important}
+body[data-palette]{filter:none!important}
+.top{padding:8px 5vw;background:linear-gradient(#fdfdfd,#e9e9e9);color:#666;
+ border:0;border-bottom:1px solid #c8c8c8;text-shadow:none;font-size:12px}
+.top a{color:#007aff}
+header{padding:18px 5vw 28px;background:rgba(250,250,250,.88);
+ border:0;border-bottom:1px solid #c8c8c8;box-shadow:0 1px 2px #0000000d;
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.brand{font-size:30px;font-weight:600;letter-spacing:-1.1px;color:#222;text-shadow:none}
+.brand span{color:#007aff}
+.sub{color:#8e8e93;font-size:10px;letter-spacing:.11em;font-weight:600}
+.head-actions{gap:8px}
+.btn{border-radius:5px;padding:10px 15px;font-weight:500;color:#007aff;
+ background:linear-gradient(#fff,#f5f5f5);border:1px solid #c7c7cc;
+ box-shadow:0 1px 1px #0000000a;transition:background .15s,opacity .15s}
+.btn:hover{filter:none;transform:none;background:#f0f0f0;box-shadow:0 1px 1px #0000000a}
+.btn:active{transform:none;background:#e5e5ea;box-shadow:inset 0 1px 2px #00000012}
+.btn-blue{background:linear-gradient(#4da3ff,#007aff);border-color:#006be6;color:white;text-shadow:0 -1px #005ecb}
+.btn-blue:hover{background:linear-gradient(#68b0ff,#1685ff)}
+.btn-light{background:linear-gradient(#fff,#f7f7f7);color:#007aff}
+.btn-outline{background:transparent;border-color:#007aff;color:#007aff}
+.theme-btn{width:39px;height:39px;border-radius:50%;font-size:17px;color:#007aff;
+ background:linear-gradient(#fff,#f1f1f1);border:1px solid #c7c7cc;box-shadow:0 1px 2px #00000012}
+.hero{margin-top:27px}
+.hero h1{font-size:clamp(28px,3.8vw,43px);font-weight:300;letter-spacing:-1.2px;color:#222;text-shadow:none}
+.hero p{font-size:15px;color:#8e8e93}
+.hero-tag{min-width:190px;padding:15px 18px;border-radius:5px;color:#333;font-weight:500;
+ background:rgba(255,255,255,.72);border:1px solid #d1d1d6;box-shadow:0 1px 2px #0000000a}
+main{margin:24px auto}
+.search{border-radius:7px;padding:12px 15px;background:rgba(255,255,255,.92);
+ border:1px solid #c7c7cc;color:#1c1c1e;outline:0;box-shadow:inset 0 1px 2px #0000000b}
+.search:focus{outline:2px solid #007aff55}
+.tab{padding:10px 14px;border-radius:5px;background:linear-gradient(#fff,#f3f3f3);
+ border:1px solid #c7c7cc;color:#007aff;font-weight:500;box-shadow:none}
+.tab.active{background:#007aff;color:#fff;border-color:#006be6;text-shadow:none}
+.section-title{margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid #c8c8cc}
+.section-title h2{font-size:21px;font-weight:400;color:#222;text-shadow:none}
+.count{color:#8e8e93}
+.grid{gap:16px}
+.product{border-radius:5px;background:rgba(255,255,255,.94);border:1px solid #d1d1d6;
+ box-shadow:0 1px 3px #00000012;transition:box-shadow .15s}
+.product:before{display:none}
+.product:hover{transform:none;box-shadow:0 2px 7px #00000018}
+.photo{height:205px;background:linear-gradient(#f8f8f8,#e9e9ee);border-bottom:1px solid #d1d1d6}
+.pbody{padding:16px;gap:9px}
+.category{color:#8e8e93;font-size:10px;font-weight:600;letter-spacing:.08em}
+.pbody h3{font-size:17px;font-weight:500;color:#222}
+.desc{font-size:13px;color:#6d6d72;line-height:1.5}
+.price{font-size:22px;font-weight:500;color:#007aff;text-shadow:none}
+.card-actions .btn{border-radius:5px}
+.empty{border-radius:5px;background:rgba(255,255,255,.8);border:1px dashed #c7c7cc;
+ box-shadow:none;color:#8e8e93}
+footer{margin-top:48px;padding:24px 5vw;background:linear-gradient(#f8f8f8,#e7e7e7);
+ color:#8e8e93;border-top:1px solid #c8c8c8;text-shadow:none;font-size:12px}
+.modal{background:rgba(0,0,0,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.panel{border-radius:8px;padding:22px;background:rgba(250,250,250,.97);color:#1c1c1e;
+ border:1px solid #d1d1d6;box-shadow:0 12px 35px #0003}
+.panel h2{color:#222;font-weight:500}
+.field label{color:#6d6d72;font-weight:500}
+.field input,.field textarea,.field select{border-radius:5px;padding:11px 12px;
+ background:#fff;border:1px solid #c7c7cc;color:#1c1c1e;box-shadow:inset 0 1px 2px #0000000b}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #007aff66}
+.notice{color:#8e8e93}
+.adminbar{border-radius:5px;background:#f8f8f8;color:#444;border:1px solid #d1d1d6;box-shadow:none}
+.danger{background:linear-gradient(#fff,#f7e9e9);color:#d93025;border-color:#e2b9b9}
+.close{border-radius:50%;background:#f7f7f7;color:#007aff;border:1px solid #c7c7cc;box-shadow:none}
+.status{color:#d93025}
+@media(max-width:700px){.hero-tag{display:none}}
+/* iOS 7-style dark appearance, available from the moon/sun control */
+body[data-theme="dark"]{color:#f5f5f7;background:linear-gradient(180deg,#25252a,#111114 75%,#08080a);
+ --aero-text:#f5f5f7;--aero-muted:#a1a1aa}
+body[data-theme="dark"] .top{background:linear-gradient(#303036,#242429);color:#c7c7cc;border-color:#45454b}
+body[data-theme="dark"] .top a{color:#62aaff}
+body[data-theme="dark"] header{background:rgba(38,38,43,.91);border-color:#48484e;box-shadow:0 1px 2px #0005}
+body[data-theme="dark"] .brand,body[data-theme="dark"] .hero h1,
+body[data-theme="dark"] .section-title h2,body[data-theme="dark"] .panel h2{color:#f5f5f7;text-shadow:none}
+body[data-theme="dark"] .brand span,body[data-theme="dark"] .price,
+body[data-theme="dark"] .btn-outline{color:#64aaff}
+body[data-theme="dark"] .sub,body[data-theme="dark"] .hero p,
+body[data-theme="dark"] .count,body[data-theme="dark"] .desc,
+body[data-theme="dark"] .notice,body[data-theme="dark"] .field label{color:#a1a1aa}
+body[data-theme="dark"] .hero-tag,body[data-theme="dark"] .product,
+body[data-theme="dark"] .empty,body[data-theme="dark"] .adminbar{
+ background:rgba(48,48,54,.96);color:#f5f5f7;border:1px solid #55555c;box-shadow:0 1px 3px #0006}
+body[data-theme="dark"] .pbody h3{color:#f5f5f7}
+body[data-theme="dark"] .photo{background:linear-gradient(#3a3a40,#29292f);border-color:#55555c}
+body[data-theme="dark"] .search,body[data-theme="dark"] .field input,
+body[data-theme="dark"] .field textarea,body[data-theme="dark"] .field select{
+ background:#303036;color:#f5f5f7;border-color:#626269;box-shadow:inset 0 1px 2px #0005}
+body[data-theme="dark"] .tab{background:linear-gradient(#414148,#333339);color:#70b1ff;border-color:#66666d}
+body[data-theme="dark"] .tab.active,body[data-theme="dark"] .btn-blue{background:linear-gradient(#4da3ff,#007aff);color:white;border-color:#1685ff}
+body[data-theme="dark"] .btn,body[data-theme="dark"] .theme-btn,body[data-theme="dark"] .close{
+ background:linear-gradient(#4a4a51,#34343a);color:#70b1ff;border-color:#66666d;box-shadow:none}
+body[data-theme="dark"] .btn-light{background:linear-gradient(#414148,#333339);color:#70b1ff}
+body[data-theme="dark"] .btn-outline{background:transparent;border-color:#70b1ff}
+body[data-theme="dark"] footer{background:linear-gradient(#303036,#242429);color:#a1a1aa;border-color:#48484e}
+body[data-theme="dark"] .modal{background:rgba(0,0,0,.68)}
+body[data-theme="dark"] .panel{background:rgba(38,38,43,.98);color:#f5f5f7;border-color:#55555c}
+body[data-theme="dark"] .field input:focus,body[data-theme="dark"] .field textarea:focus,
+body[data-theme="dark"] .field select:focus{outline:2px solid #3996ff}
+body[data-theme="dark"] .danger{background:linear-gradient(#663b3b,#4b2929);color:#ffaaa3;border-color:#8b5555}
+body[data-theme="dark"] .section-title{border-color:#48484e}
 
 </style>
 </head>
