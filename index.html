@@ -376,7 +376,7 @@ body[data-theme="dark"] .section-title{border-color:#48484e}
 <div class="modal" id="cartModal"><div class="panel"><button class="close" data-close>✕</button><h2>Корзина</h2><div id="cartItems" class="notice">Корзина пуста.</div><div class="field"><label>Ваше имя</label><input id="buyerName" placeholder="Как к вам обращаться?"></div><div class="field"><label>Комментарий к заказу</label><textarea id="buyerNote" placeholder="Например, удобное время для связи"></textarea></div><button class="btn btn-blue" id="sendOrder" style="width:100%">Отправить заказ в WhatsApp</button></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script>
 const {Client,Account,TablesDB,Storage,ID,Query,Permission,Role}=Appwrite;
 const client=new Client().setEndpoint(NBS_CONFIG.endpoint).setProject(NBS_CONFIG.projectId);
