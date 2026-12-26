@@ -137,10 +137,11 @@ main{max-width:1200px;margin:24px auto;padding:0 22px}
  width:34px;height:34px;flex:0 0 34px;border-radius:50%;
  display:flex;align-items:center;justify-content:center;
  background:transparent;color:#007aff;border:1px solid #c7c7cc;
- padding:0;transition:background .15s,color .15s,border-color .15s;
+ padding:0;transition:background .15s,color .15s,border-color .15s,opacity .15s;
 }
 .share-icon:hover{background:#007aff14;border-color:#007aff}
 .share-icon.copied{background:#34c759;color:#fff;border-color:#34c759}
+.share-icon.loading{opacity:.55;pointer-events:none}
 .share-icon svg{width:17px;height:17px;display:block}
 
 .empty{
@@ -432,10 +433,40 @@ function productShareUrl(id){
 
 async function shareProduct(p,btn){
  const url=productShareUrl(p.$id);
- const shareData={title:p.title||'NotebookShym',text:(p.title||'Товар')+' — '+money(p.price),url};
+ const title=p.title||'NotebookShym';
+ const text=title+' — '+money(p.price)+'\n'+url;
+
  if(navigator.share){
-  try{await navigator.share(shareData);return}catch(e){if(e&&e.name==='AbortError')return}
+  const urls=imageUrls(p);
+  if(urls.length&&navigator.canShare){
+   btn.classList.add('loading');
+   try{
+    const res=await fetch(urls[0]);
+    if(res.ok){
+     const blob=await res.blob();
+     const type=blob.type||'image/jpeg';
+     const ext=(type.split('/')[1]||'jpg').replace('jpeg','jpg');
+     const file=new File([blob],'product.'+ext,{type});
+     if(navigator.canShare({files:[file]})){
+      btn.classList.remove('loading');
+      await navigator.share({files:[file],title,text});
+      return;
+     }
+    }
+   }catch(e){
+    btn.classList.remove('loading');
+    if(e&&e.name==='AbortError')return;
+   }
+   btn.classList.remove('loading');
+  }
+  try{
+   await navigator.share({title,text:title+' — '+money(p.price),url});
+   return;
+  }catch(e){
+   if(e&&e.name==='AbortError')return;
+  }
  }
+
  const old=btn.innerHTML;
  try{
   await navigator.clipboard.writeText(url);
