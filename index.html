@@ -30,7 +30,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html{min-height:100%;background:#f2f2f7}
+html{min-height:100%;background:#08080a}
 body{
  margin:0;min-height:100vh;
  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
@@ -72,11 +72,7 @@ header{
 .btn-blue:hover{background:linear-gradient(#68b0ff,#1685ff)}
 .btn-light{background:linear-gradient(#fff,#f7f7f7);color:#007aff}
 .btn-outline{background:transparent;border-color:#007aff;color:#007aff}
-.theme-btn{
- width:39px;height:39px;border-radius:50%;font-size:17px;color:#007aff;
- background:linear-gradient(#fff,#f1f1f1);border:1px solid #c7c7cc;
- box-shadow:0 1px 2px #00000012;
-}
+
 
 .hero{margin-top:27px;align-items:center}
 .hero h1{font-size:clamp(28px,3.8vw,43px);line-height:1.08;margin:0 0 12px;max-width:680px;font-weight:300;letter-spacing:-1.2px;color:#222}
@@ -357,7 +353,6 @@ body[data-theme="dark"] .tab{background:linear-gradient(#414148,#333339);color:#
 body[data-theme="dark"] .tab.active,
 body[data-theme="dark"] .btn-blue{background:linear-gradient(#4da3ff,#007aff);color:#fff;border-color:#1685ff}
 body[data-theme="dark"] .btn,
-body[data-theme="dark"] .theme-btn,
 body[data-theme="dark"] .close{
  background:linear-gradient(#4a4a51,#34343a);color:#70b1ff;border-color:#66666d;box-shadow:none;
 }
@@ -376,7 +371,7 @@ body[data-theme="dark"] .danger{background:linear-gradient(#663b3b,#4b2929);colo
 body[data-theme="dark"] .section-title{border-color:#48484e}
 </style>
 </head>
-<body>
+<body data-theme="dark">
 
 <div class="top"><span>Техника для работы, учёбы и повседневных задач</span><a id="waTop" href="#" target="_blank" rel="noopener">Заказы через WhatsApp: +7 776 353 0078</a></div>
 <header>
@@ -386,7 +381,6 @@ body[data-theme="dark"] .section-title{border-color:#48484e}
    <div class="sub">НОУТБУКИ • КОМПЛЕКТУЮЩИЕ • АКСЕССУАРЫ</div>
   </div>
   <div class="head-actions">
-   <button class="theme-btn" id="themeToggle" title="Сменить тему" aria-label="Сменить тему">☾</button>
    <button class="btn btn-outline" id="loginOpen">Войти как администратор</button>
    <button class="btn btn-light" id="cartOpen">Корзина <span id="cartCount">0</span></button>
   </div>
@@ -487,17 +481,6 @@ function perksHtml(ids){
 }
 
 initPerksForm();
-
-const savedTheme=localStorage.getItem('notebookshym-theme')||'light';
-document.body.dataset.theme=savedTheme;
-$('themeToggle').textContent=savedTheme==='dark'?'☀':'☾';
-$('themeToggle').onclick=()=>{
- const dark=document.body.dataset.theme!=='dark';
- const value=dark?'dark':'light';
- document.body.dataset.theme=value;
- localStorage.setItem('notebookshym-theme',value);
- $('themeToggle').textContent=dark?'☀':'☾';
-};
 
 $('waTop').href=wa;
 function modal(id,on=true){$(id).classList.toggle('show',on)}
