@@ -70,7 +70,7 @@ main{max-width:1200px;margin:28px auto;padding:0 22px}
  box-shadow:inset 0 2px 0 white,0 10px 25px #168acb20;transition:transform .2s,box-shadow .2s}
 .product:hover{transform:translateY(-4px);box-shadow:inset 0 2px 0 white,0 16px 30px #168acb32}
 .photo{height:215px;background:linear-gradient(145deg,#d9faff,#8edbea);display:flex;align-items:center;justify-content:center;color:#3985a0;overflow:hidden;border-bottom:1px solid #fff}
-.photo img{width:100%;height:100%;object-fit:cover}
+.photo img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
 .photo{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
 .photo img{flex:0 0 100%;scroll-snap-align:start}
 
@@ -347,6 +347,53 @@ body[data-theme="dark"] .field select:focus{outline:2px solid #3996ff}
 body[data-theme="dark"] .danger{background:linear-gradient(#663b3b,#4b2929);color:#ffaaa3;border-color:#8b5555}
 body[data-theme="dark"] .section-title{border-color:#48484e}
 
+/* ===== Галерея и полноэкранный просмотр ===== */
+.photo-wrap{position:relative;overflow:hidden}
+.photo{scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.photo::-webkit-scrollbar{display:none}
+.photo-nav{
+ position:absolute;top:50%;transform:translateY(-50%);z-index:2;
+ width:32px;height:32px;border-radius:50%;border:1px solid #ffffffaa;
+ background:rgba(0,0,0,.48);color:#fff;font-size:22px;line-height:1;
+ display:flex;align-items:center;justify-content:center;padding:0 0 2px;
+ transition:background .15s,opacity .15s;
+}
+.photo-nav:hover{background:rgba(0,0,0,.72)}
+.photo-prev{left:8px}
+.photo-next{right:8px}
+.photo-badge{
+ position:absolute;right:8px;bottom:8px;z-index:2;
+ background:rgba(0,0,0,.58);color:#fff;font-size:12px;font-weight:600;
+ padding:3px 9px;border-radius:999px;pointer-events:none;
+}
+.lightbox{
+ position:fixed;inset:0;z-index:50;display:none;
+ align-items:center;justify-content:center;
+ background:rgba(0,0,0,.88);backdrop-filter:blur(6px);padding:16px;
+}
+.lightbox.show{display:flex}
+.lightbox img{
+ max-width:94vw;max-height:86vh;object-fit:contain;border-radius:6px;
+ box-shadow:0 10px 40px rgba(0,0,0,.5);
+}
+.lb-close{
+ position:fixed;top:14px;right:16px;z-index:52;
+ width:40px;height:40px;border-radius:50%;border:1px solid #ffffff66;
+ background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:1;
+}
+.lb-nav{
+ position:fixed;top:50%;transform:translateY(-50%);z-index:52;
+ width:44px;height:44px;border-radius:50%;border:1px solid #ffffff66;
+ background:rgba(0,0,0,.55);color:#fff;font-size:28px;line-height:1;
+ display:flex;align-items:center;justify-content:center;padding:0 0 3px;
+}
+.lb-prev{left:14px}
+.lb-next{right:14px}
+.lb-counter{
+ position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:52;
+ background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:600;
+ padding:5px 12px;border-radius:999px;
+}
 </style>
 </head>
 <body>
@@ -371,9 +418,17 @@ body[data-theme="dark"] .section-title{border-color:#48484e}
 
 <div class="modal" id="loginModal"><div class="panel"><button class="close" data-close>✕</button><h2>Вход администратора</h2><p class="notice">Войдите с помощью аккаунта Appwrite.</p><form id="loginForm"><div class="field"><label>Электронная почта</label><input type="email" id="email" value="admin@nbs.store" required></div><div class="field"><label>Пароль</label><input type="password" id="password" required autocomplete="current-password"></div><div class="status" id="loginStatus"></div><button class="btn btn-blue" style="width:100%">Войти</button></form></div></div>
 
-<div class="modal" id="productModal"><div class="panel"><button class="close" data-close>✕</button><h2 id="formTitle">Новое объявление</h2><form id="productForm"><input type="hidden" id="editId"><div class="field"><label>Название товара</label><input id="pTitle" required maxlength="100"></div><div class="row"><div class="field"><label>Категория</label><select id="pCategory"><option value="laptops">Продажа ноутбуков</option><option value="parts">Комплектующие</option></select></div><div class="field"><label>Цена (₸)</label><input id="pPrice" type="number" min="0" step="1" required></div></div><div class="field"><label>Тип товара</label><input id="pType" placeholder="Например: игровой ноутбук, SSD, оперативная память"></div><div class="field"><label>Описание и характеристики</label><textarea id="pDescription" required></textarea></div><div class="field"><label>Фотографии товара</label><input id="pImage" type="file" accept="image/*" multiple><span class="notice">Можно выбрать сразу несколько фотографий. Они загрузятся в Appwrite Storage и сохранятся в объявлении. При редактировании новые фото добавятся к уже загруженным.</span></div><div class="status" id="productStatus"></div><button class="btn btn-blue" style="width:100%">Сохранить объявление</button></form></div></div>
+<div class="modal" id="productModal"><div class="panel"><button class="close" data-close>✕</button><h2 id="formTitle">Новое объявление</h2><form id="productForm"><input type="hidden" id="editId"><div class="field"><label>Название товара</label><input id="pTitle" required maxlength="100"></div><div class="row"><div class="field"><label>Категория</label><select id="pCategory"><option value="laptops">Продажа ноутбуков</option><option value="parts">Комплектующие</option></select></div><div class="field"><label>Цена (₸)</label><input id="pPrice" type="number" min="0" step="1" required></div></div><div class="field"><label>Тип товара</label><input id="pType" placeholder="Например: игровой ноутбук, SSD, оперативная память"></div><div class="field"><label>Описание и характеристики</label><textarea id="pDescription" required></textarea></div><div class="field"><label>Фотографии товара</label><input id="pImage" type="file" accept="image/*" multiple><span class="notice">Можно выбрать сколько угодно фотографий сразу (без ограничений). Они загрузятся в Appwrite Storage и сохранятся в объявлении. При редактировании новые фото добавятся к уже загруженным.</span></div><div class="status" id="productStatus"></div><button class="btn btn-blue" style="width:100%">Сохранить объявление</button></form></div></div>
 
 <div class="modal" id="cartModal"><div class="panel"><button class="close" data-close>✕</button><h2>Корзина</h2><div id="cartItems" class="notice">Корзина пуста.</div><div class="field"><label>Ваше имя</label><input id="buyerName" placeholder="Как к вам обращаться?"></div><div class="field"><label>Комментарий к заказу</label><textarea id="buyerNote" placeholder="Например, удобное время для связи"></textarea></div><button class="btn btn-blue" id="sendOrder" style="width:100%">Отправить заказ в WhatsApp</button></div></div>
+
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <button type="button" class="lb-close" id="lbClose" aria-label="Закрыть">✕</button>
+  <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Предыдущее фото">‹</button>
+  <img id="lbImg" src="" alt="Фото товара">
+  <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Следующее фото">›</button>
+  <div class="lb-counter" id="lbCounter"></div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
 <script src="config.js?v=2"></script>
@@ -382,6 +437,7 @@ const {Client,Account,TablesDB,Storage,ID,Query,Permission,Role}=Appwrite;
 const client=new Client().setEndpoint(NBS_CONFIG.endpoint).setProject(NBS_CONFIG.projectId);
 const account=new Account(client), db=new TablesDB(client), storage=new Storage(client);
 let currentUser=null, products=[], category='all', cart=[];
+let lbUrls=[], lbIdx=0;
 const $=id=>document.getElementById(id);
 const wa='https://wa.me/'+NBS_CONFIG.whatsapp.replace(/\D/g,'');
 let paletteIndex=0;const palettes=['dynamic','blue','green','rose'];
@@ -398,7 +454,7 @@ $('waTop').href=wa;
 function modal(id,on=true){$(id).classList.toggle('show',on)}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.querySelectorAll('.modal').forEach(m=>m.classList.remove('show')));
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
-$('loginOpen').onclick=()=>modal('loginModal');$('addOpen').onclick=()=>{ $('productForm').reset();$('editId').value='';$('formTitle').textContent='Новое объявление';modal('productModal')};
+$('loginOpen').onclick=()=>modal('loginModal');$('addOpen').onclick=()=>{ $('productForm').reset();$('editId').value='';$('productStatus').textContent='';$('formTitle').textContent='Новое объявление';modal('productModal')};
 $('cartOpen').onclick=()=>{renderCart();modal('cartModal')};
 $('logout').onclick=async()=>{try{await account.deleteSession({sessionId:'current'})}catch(e){}currentUser=null;setAdmin(false);};
 function setAdmin(on){$('adminbar').classList.toggle('show',on);$('loginOpen').style.display=on?'none':'';render()}
@@ -412,21 +468,63 @@ function imageIds(value){
  return [String(value)];
 }
 function imageUrl(fileId){if(!fileId)return '';try{return storage.getFileView({bucketId:NBS_CONFIG.bucketId,fileId}).toString()}catch(e){return ''}}
+function imageUrls(p){return imageIds(p.img).map(imageUrl).filter(Boolean)}
 function imageGallery(p){
- const ids=imageIds(p.img), urls=ids.map(imageUrl).filter(Boolean);
+ const urls=imageUrls(p);
  if(!urls.length)return '<div class="placeholder">▧</div>';
  return urls.map((url,i)=>`<img src="${url}" alt="${escapeHtml(p.title||'Фото товара')} ${i+1}" loading="lazy">`).join('');
 }
+function updateLightbox(){
+ $('lbImg').src=lbUrls[lbIdx]||'';
+ const multi=lbUrls.length>1;
+ $('lbPrev').style.display=multi?'flex':'none';
+ $('lbNext').style.display=multi?'flex':'none';
+ $('lbCounter').style.display=multi?'block':'none';
+ $('lbCounter').textContent=(lbIdx+1)+' / '+lbUrls.length;
+}
+function openLightbox(urls,index){
+ if(!urls.length)return;
+ lbUrls=urls;lbIdx=index||0;updateLightbox();
+ $('lightbox').classList.add('show');$('lightbox').setAttribute('aria-hidden','false');
+}
+function closeLightbox(){
+ $('lightbox').classList.remove('show');$('lightbox').setAttribute('aria-hidden','true');
+}
+$('lbClose').onclick=closeLightbox;
+$('lbPrev').onclick=()=>{lbIdx=(lbIdx-1+lbUrls.length)%lbUrls.length;updateLightbox()};
+$('lbNext').onclick=()=>{lbIdx=(lbIdx+1)%lbUrls.length;updateLightbox()};
+$('lightbox').addEventListener('click',e=>{if(e.target===$('lightbox'))closeLightbox()});
+document.addEventListener('keydown',e=>{
+ if(!$('lightbox').classList.contains('show'))return;
+ if(e.key==='Escape')closeLightbox();
+ if(e.key==='ArrowLeft'&&lbUrls.length>1){lbIdx=(lbIdx-1+lbUrls.length)%lbUrls.length;updateLightbox()}
+ if(e.key==='ArrowRight'&&lbUrls.length>1){lbIdx=(lbIdx+1)%lbUrls.length;updateLightbox()}
+});
 function money(v){return Number(v||0).toLocaleString('ru-RU')+' ₸'}
 function render(){const q=$('search').value.toLowerCase();let list=products.filter(p=>(category==='all'||p.cat===category)&&((p.title||'').toLowerCase().includes(q)||(p.text||'').toLowerCase().includes(q)));$('count').textContent=list.length+' товаров';$('catalogTitle').textContent=category==='laptops'?'Ноутбуки':category==='parts'?'Комплектующие и аксессуары':'Каталог товаров';$('products').innerHTML='';if(!list.length){$('products').innerHTML='<div class="empty">Пока нет объявлений в этой категории.</div>';return}
-list.forEach(p=>{const el=document.createElement('article');el.className='product';el.innerHTML=`<div class="photo">${imageGallery(p)}</div><div class="pbody"><div class="category">${p.cat==='laptops'?'Ноутбук':'Комплектующие'}</div><h3></h3><div class="desc"></div><div class="price">${money(p.price)}</div><div class="card-actions"><button class="btn btn-blue addcart">В корзину</button><a class="btn" style="background:#eaf1ff;color:#1d4ed8" target="_blank" rel="noopener">Заказать</a></div>${currentUser?'<div class="card-actions"><button class="btn small edit" style="background:#e2e8f0">Изменить</button><button class="btn small del danger">Удалить</button></div>':''}</div>`;el.querySelector('h3').textContent=p.title||'';el.querySelector('.desc').textContent=(p.type?p.type+' · ':'')+(p.text||'');el.querySelector('.addcart').onclick=()=>{cart.push(p);$('cartCount').textContent=cart.length};el.querySelector('a').href=wa+'?text='+encodeURIComponent('Здравствуйте! Интересует товар: '+p.title+' — '+money(p.price));if(currentUser){el.querySelector('.edit').onclick=()=>editProduct(p);el.querySelector('.del').onclick=()=>deleteProduct(p)}$('products').appendChild(el)})}
+list.forEach(p=>{const urls=imageUrls(p);const el=document.createElement('article');el.className='product';el.innerHTML=`<div class="photo-wrap"><div class="photo">${imageGallery(p)}</div></div><div class="pbody"><div class="category">${p.cat==='laptops'?'Ноутбук':'Комплектующие'}</div><h3></h3><div class="desc"></div><div class="price">${money(p.price)}</div><div class="card-actions"><button class="btn btn-blue addcart">В корзину</button><a class="btn" style="background:#eaf1ff;color:#1d4ed8" target="_blank" rel="noopener">Заказать</a></div>${currentUser?'<div class="card-actions"><button class="btn small edit" style="background:#e2e8f0">Изменить</button><button class="btn small del danger">Удалить</button></div>':''}</div>`;el.querySelector('h3').textContent=p.title||'';el.querySelector('.desc').textContent=(p.type?p.type+' · ':'')+(p.text||'');el.querySelector('.addcart').onclick=()=>{cart.push(p);$('cartCount').textContent=cart.length};el.querySelector('a').href=wa+'?text='+encodeURIComponent('Здравствуйте! Интересует товар: '+p.title+' — '+money(p.price));if(currentUser){el.querySelector('.edit').onclick=()=>editProduct(p);el.querySelector('.del').onclick=()=>deleteProduct(p)}
+const track=el.querySelector('.photo'),wrap=el.querySelector('.photo-wrap'),imgs=track.querySelectorAll('img');
+imgs.forEach((img,i)=>{img.onclick=()=>openLightbox(urls,i)});
+if(urls.length>1){
+ const prev=document.createElement('button');prev.type='button';prev.className='photo-nav photo-prev';prev.textContent='‹';prev.setAttribute('aria-label','Предыдущее фото');
+ const next=document.createElement('button');next.type='button';next.className='photo-nav photo-next';next.textContent='›';next.setAttribute('aria-label','Следующее фото');
+ const badge=document.createElement('div');badge.className='photo-badge';badge.textContent='1 / '+urls.length;
+ let idx=0;
+ const go=n=>{idx=(n+urls.length)%urls.length;track.scrollTo({left:idx*track.clientWidth,behavior:'smooth'});badge.textContent=(idx+1)+' / '+urls.length};
+ prev.onclick=e=>{e.stopPropagation();go(idx-1)};
+ next.onclick=e=>{e.stopPropagation();go(idx+1)};
+ track.addEventListener('scroll',()=>{if(!track.clientWidth)return;idx=Math.round(track.scrollLeft/track.clientWidth);badge.textContent=(idx+1)+' / '+urls.length},{passive:true});
+ wrap.append(prev,next,badge);
+}
+$('products').appendChild(el)})}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{category=b.dataset.cat;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render()});$('search').oninput=render;
 function editProduct(p){$('productForm').reset();$('editId').value=p.$id;$('pTitle').value=p.title;$('pCategory').value=p.cat;$('pPrice').value=p.price;$('pType').value=p.type||'';$('pDescription').value=p.text||'';$('pImage').value='';$('productStatus').textContent='Уже загружено фото: '+imageIds(p.img).length+'. Выбранные новые фотографии добавятся к ним.';$('formTitle').textContent='Изменить объявление';modal('productModal')}
 async function deleteProduct(p){if(!confirm('Удалить объявление «'+p.title+'»?'))return;try{await db.deleteRow({databaseId:NBS_CONFIG.databaseId,tableId:NBS_CONFIG.tableId,rowId:p.$id});for(const fileId of imageIds(p.img)){try{await storage.deleteFile({bucketId:NBS_CONFIG.bucketId,fileId})}catch(e){}}await loadProducts()}catch(e){alert(err(e))}}
-$('productForm').onsubmit=async e=>{e.preventDefault();$('productStatus').textContent='Сохраняем…';try{if(!currentUser||currentUser.email!==NBS_CONFIG.adminEmail)throw Error('Сначала войдите как администратор.');const id=$('editId').value;const existingProduct=id?products.find(x=>x.$id===id):null;let imageList=existingProduct?imageIds(existingProduct.img):[];const files=Array.from($('pImage').files||[]);for(const file of files){const uploaded=await storage.createFile({bucketId:NBS_CONFIG.bucketId,fileId:ID.unique(),file,permissions:[Permission.read(Role.any()),Permission.update(Role.user(currentUser.$id)),Permission.delete(Role.user(currentUser.$id))]});imageList.push(uploaded.$id)}
+$('productForm').onsubmit=async e=>{e.preventDefault();$('productStatus').textContent='Сохраняем…';try{if(!currentUser||currentUser.email!==NBS_CONFIG.adminEmail)throw Error('Сначала войдите как администратор.');const id=$('editId').value;const existingProduct=id?products.find(x=>x.$id===id):null;let imageList=existingProduct?imageIds(existingProduct.img):[];const files=Array.from($('pImage').files||[]);for(let i=0;i<files.length;i++){$('productStatus').textContent=`Загружаем фото ${i+1} из ${files.length}…`;const file=files[i];const uploaded=await storage.createFile({bucketId:NBS_CONFIG.bucketId,fileId:ID.unique(),file,permissions:[Permission.read(Role.any()),Permission.update(Role.user(currentUser.$id)),Permission.delete(Role.user(currentUser.$id))]});imageList.push(uploaded.$id)}
+$('productStatus').textContent='Сохраняем объявление…';
 const data={title:$('pTitle').value.trim(),price:Number($('pPrice').value),text:$('pDescription').value.trim(),cat:$('pCategory').value,type:$('pType').value.trim(),img:JSON.stringify(imageList)};
 if(id)await db.updateRow({databaseId:NBS_CONFIG.databaseId,tableId:NBS_CONFIG.tableId,rowId:id,data});else await db.createRow({databaseId:NBS_CONFIG.databaseId,tableId:NBS_CONFIG.tableId,rowId:ID.unique(),data,permissions:[Permission.read(Role.any()),Permission.update(Role.user(currentUser.$id)),Permission.delete(Role.user(currentUser.$id))]});
-modal('productModal',false);await loadProducts()}catch(ex){$('productStatus').textContent=err(ex)}};
+modal('productModal',false);$('productStatus').textContent='';await loadProducts()}catch(ex){$('productStatus').textContent=err(ex)}};
 function renderCart(){if(!cart.length){$('cartItems').textContent='Корзина пуста.';return}$('cartItems').innerHTML=cart.map((p,i)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #e5e7eb"><span>${escapeHtml(p.title)}</span><b>${money(p.price)}</b><button data-i="${i}" aria-label="Убрать">×</button></div>`).join('')+'<p><b>Итого: '+money(cart.reduce((s,p)=>s+Number(p.price||0),0))+'</b></p>';$('cartItems').querySelectorAll('button').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.i),1);$('cartCount').textContent=cart.length;renderCart()})}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('sendOrder').onclick=()=>{if(!cart.length){alert('Сначала добавьте товар в корзину.');return}const text='Здравствуйте! Хочу оформить заказ в NotebookShym.\nИмя: '+$('buyerName').value+'\n'+cart.map((p,i)=>(i+1)+'. '+p.title+' — '+money(p.price)).join('\n')+'\nИтого: '+money(cart.reduce((s,p)=>s+Number(p.price||0),0))+'\nКомментарий: '+$('buyerNote').value;window.open(wa+'?text='+encodeURIComponent(text),'_blank','noopener')};
