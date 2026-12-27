@@ -56,7 +56,7 @@ header{
  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
 }
 .head,.hero{max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.brand{font-size:30px;font-weight:600;letter-spacing:-1.1px;color:#222}
+.brand{font-size:30px;font-weight:600;letter-spacing:-1.1px;color:#222;cursor:pointer;user-select:none;-webkit-user-select:none}
 .brand span{color:#007aff}
 .sub{color:#8e8e93;font-size:10px;margin-top:4px;letter-spacing:.11em;font-weight:600}
 .head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -369,6 +369,52 @@ body[data-theme="dark"] .field textarea:focus,
 body[data-theme="dark"] .field select:focus{outline:2px solid #3996ff}
 body[data-theme="dark"] .danger{background:linear-gradient(#663b3b,#4b2929);color:#ffaaa3;border-color:#8b5555}
 body[data-theme="dark"] .section-title{border-color:#48484e}
+
+/* ===== Пасхалка Judgement Cut ===== */
+#jc-overlay{
+ position:fixed;inset:0;z-index:9999;pointer-events:auto;overflow:hidden;
+ background:radial-gradient(circle at center,rgba(10,16,32,.35),rgba(4,6,12,.92));
+ opacity:0;animation:jcBgIn .18s ease forwards;
+}
+#jc-overlay.restore{opacity:0;transition:opacity .45s ease;pointer-events:none}
+.jc-tile{
+ position:absolute;
+ background:linear-gradient(135deg,rgba(24,28,38,.92),rgba(10,12,18,.96));
+ border:1px solid rgba(110,180,255,.85);
+ box-shadow:0 0 12px rgba(70,150,255,.55),inset 0 0 18px rgba(130,200,255,.18);
+ will-change:transform,opacity;
+ transition:transform .9s cubic-bezier(.16,.84,.28,1),opacity .9s ease,box-shadow .3s ease;
+}
+.jc-slash{
+ position:absolute;left:-20%;top:50%;width:140%;height:3px;
+ background:linear-gradient(90deg,transparent 0%,#62aaff 20%,#ffffff 50%,#62aaff 80%,transparent 100%);
+ box-shadow:0 0 16px #62aaff,0 0 32px #ffffff;
+ opacity:0;pointer-events:none;
+ transform-origin:center;
+ animation:jcSlash .42s ease-out forwards;
+}
+.jc-flash{
+ position:absolute;inset:0;background:radial-gradient(circle,rgba(180,225,255,.85),rgba(0,122,255,.25) 45%,transparent 75%);
+ pointer-events:none;opacity:0;
+ animation:jcFlash .35s ease-out forwards;
+}
+.jc-hint{
+ position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+ color:#cbe4ff;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+ padding:7px 16px;border-radius:999px;
+ background:rgba(12,18,32,.75);border:1px solid rgba(98,170,255,.55);
+ box-shadow:0 0 14px rgba(98,170,255,.35);
+ opacity:0;animation:jcHintIn .35s ease .55s forwards;
+ pointer-events:none;
+}
+@keyframes jcBgIn{to{opacity:1}}
+@keyframes jcFlash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@keyframes jcSlash{
+ 0%{opacity:0;transform:translateY(-50%) rotate(var(--ang)) scaleX(.05)}
+ 30%{opacity:1;transform:translateY(-50%) rotate(var(--ang)) scaleX(1)}
+ 100%{opacity:0;transform:translateY(-50%) rotate(var(--ang)) scaleX(1.08)}
+}
+@keyframes jcHintIn{to{opacity:1}}
 </style>
 </head>
 <body data-theme="dark">
@@ -788,6 +834,120 @@ $('sendOrder').onclick=()=>{
 };
 
 (async()=>{await checkSession();await loadProducts()})();
+
+/* ===== Пасхалка: 3 клика по логотипу NoteBookShym (Judgement Cut) ===== */
+(()=>{
+ const brand=document.querySelector('.brand');
+ if(!brand)return;
+ let clicks=0, timer=null, active=false;
+
+ function playSlashSound(){
+  try{
+   const ctx=new (window.AudioContext||window.webkitAudioContext)();
+   const now=ctx.currentTime;
+   const osc=ctx.createOscillator();
+   const gain=ctx.createGain();
+   osc.type='sawtooth';
+   osc.frequency.setValueAtTime(1400,now);
+   osc.frequency.exponentialRampToValueAtTime(120,now+0.18);
+   gain.gain.setValueAtTime(0.08,now);
+   gain.gain.exponentialRampToValueAtTime(0.001,now+0.2);
+   osc.connect(gain);gain.connect(ctx.destination);
+   osc.start(now);osc.stop(now+0.21);
+  }catch(e){}
+ }
+
+ function triggerJudgementCut(){
+  if(active)return;
+  active=true;
+  playSlashSound();
+
+  const overlay=document.createElement('div');
+  overlay.id='jc-overlay';
+
+  // Вспышка и полосы разрезов
+  const flash=document.createElement('div');
+  flash.className='jc-flash';
+  overlay.appendChild(flash);
+
+  [-32,18,-8,46].forEach((ang,i)=>{
+   const s=document.createElement('div');
+   s.className='jc-slash';
+   s.style.setProperty('--ang',ang+'deg');
+   s.style.top=(22+i*18)+'%';
+   s.style.animationDelay=(i*0.04)+'s';
+   overlay.appendChild(s);
+  });
+
+  // Сетка квадратиков
+  const vw=window.innerWidth, vh=window.innerHeight;
+  const cols=vw<600?4:8;
+  const size=Math.ceil(vw/cols);
+  const rows=Math.ceil(vh/size);
+  const cx=vw/2, cy=vh/2;
+  const tiles=[];
+
+  for(let r=0;r<rows;r++){
+   for(let c=0;c<cols;c++){
+    const t=document.createElement('div');
+    t.className='jc-tile';
+    const x=c*size, y=r*size;
+    t.style.left=x+'px';
+    t.style.top=y+'px';
+    t.style.width=size+'px';
+    t.style.height=size+'px';
+    overlay.appendChild(t);
+    tiles.push({el:t,x:x+size/2,y:y+size/2});
+   }
+  }
+
+  const hint=document.createElement('div');
+  hint.className='jc-hint';
+  hint.textContent='Нажми, чтобы вернуть сайт';
+  overlay.appendChild(hint);
+
+  document.body.appendChild(overlay);
+  document.documentElement.style.overflow='hidden';
+
+  // Через мгновение разлетаются квадратики
+  setTimeout(()=>{
+   tiles.forEach(({el,x,y})=>{
+    const dx=x-cx, dy=y-cy;
+    const dist=Math.hypot(dx,dy)||1;
+    const force=90+Math.random()*240;
+    const tx=(dx/dist)*force+(Math.random()-0.5)*70;
+    const ty=(dy/dist)*force+Math.random()*140;
+    const rot=(Math.random()-0.5)*75;
+    const sc=0.65+Math.random()*0.25;
+    el.style.transform=`translate(${tx}px,${ty}px) rotate(${rot}deg) scale(${sc})`;
+    el.style.opacity='0';
+   });
+  },180);
+
+  let closed=false;
+  const restore=()=>{
+   if(closed)return;
+   closed=true;
+   overlay.classList.add('restore');
+   document.documentElement.style.overflow='';
+   setTimeout(()=>{overlay.remove();active=false;},460);
+  };
+
+  overlay.addEventListener('click',restore);
+  setTimeout(restore,2800);
+ }
+
+ brand.addEventListener('click',()=>{
+  clicks++;
+  clearTimeout(timer);
+  if(clicks>=3){
+   clicks=0;
+   triggerJudgementCut();
+  }else{
+   timer=setTimeout(()=>{clicks=0;},900);
+  }
+ });
+})();
 </script>
 </body>
 </html>
