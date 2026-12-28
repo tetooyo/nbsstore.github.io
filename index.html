@@ -655,10 +655,10 @@ footer{
   .search-wrap{min-width:0;width:100%}
   .search-wrap svg{left:10px;width:14px;height:14px}
   .search{padding:7px 10px 7px 31px;font-size:13px;border-radius:8px}
-  .tabs{width:100%;flex-wrap:nowrap;gap:4px}
-  .tab{flex:1;justify-content:center;padding:7px 4px;font-size:11px;border-radius:8px;white-space:nowrap;gap:4px}
+  .tabs{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:4px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:1 0 auto;justify-content:center;padding:7px 8px;font-size:11px;border-radius:8px;white-space:nowrap;gap:4px}
   .tab svg{width:14px;height:14px;flex:0 0 14px}
-  .tab[data-cat="all"] span,.tab[data-cat="parts"] span{display:none}
 
   .section-title{margin:2px 0 6px;padding-bottom:4px;border-bottom:0}
   .section-title h2{display:none}
