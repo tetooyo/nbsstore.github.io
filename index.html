@@ -534,7 +534,7 @@ body.jc-shake{
 
 <footer>NoteBookShym · Заказы принимаются через WhatsApp · © 2026</footer>
 
-<div class="modal" id="loginModal"><div class="panel"><button class="close" data-close>✕</button><h2>Вход администратора</h2><p class="notice">Войдите с помощью аккаунта Appwrite.</p><form id="loginForm"><div class="field"><label>Электронная почта</label><input type="email" id="email" value="admin@nbs.store" required></div><div class="field"><label>Пароль</label><input type="password" id="password" required autocomplete="current-password"></div><div class="status" id="loginStatus"></div><button class="btn btn-blue" style="width:100%">Войти</button></form></div></div>
+<div class="modal" id="loginModal"><div class="panel"><button class="close" data-close>✕</button><h2>Вход администратора</h2><p class="notice">Войдите с помощью аккаунта администратора.</p><form id="loginForm"><div class="field"><label>Электронная почта</label><input type="email" id="email" value="admin@nbs.store" required></div><div class="field"><label>Пароль</label><input type="password" id="password" required autocomplete="current-password"></div><div class="status" id="loginStatus"></div><button class="btn btn-blue" style="width:100%">Войти</button></form></div></div>
 
 <div class="modal" id="productModal"><div class="panel"><button class="close" data-close>✕</button><h2 id="formTitle">Новое объявление</h2><form id="productForm"><input type="hidden" id="editId"><div class="field"><label>Название товара</label><input type="text" id="pTitle" required maxlength="100"></div><div class="row"><div class="field"><label>Категория</label><select id="pCategory"><option value="laptops">Ноутбуки</option><option value="parts">Комплектующие</option></select></div><div class="field"><label>Цена (₸)</label><input id="pPrice" type="number" min="0" step="1" required></div></div><div class="field"><label>Тип товара</label><input type="text" id="pType" placeholder="Например: игровой ноутбук, SSD, оперативная память"></div><div class="field"><label>Описание и характеристики</label><textarea id="pDescription" required></textarea></div><div class="field"><label>Преимущества (отображаются внизу карточки)</label><div class="perks-select" id="pPerks"></div></div><div class="field"><label>Фотографии товара</label><input id="pImage" type="file" accept="image/*" multiple><span class="notice">Можно выбрать сколько угодно фотографий сразу (без ограничений). Они загрузятся в Appwrite Storage и сохранятся в объявлении. При редактировании новые фото добавятся к уже загруженным.</span></div><div class="status" id="productStatus"></div><button class="btn btn-blue" style="width:100%">Сохранить объявление</button></form></div></div>
 
@@ -548,12 +548,10 @@ body.jc-shake{
  <div class="lb-counter" id="lbCounter"></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-<script src="config.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="config.js?v=10"></script>
 <script>
-const {Client,Account,TablesDB,Storage,ID,Query,Permission,Role}=Appwrite;
-const client=new Client().setEndpoint(NBS_CONFIG.endpoint).setProject(NBS_CONFIG.projectId);
-const account=new Account(client), db=new TablesDB(client), storage=new Storage(client);
+const sb=window.supabase.createClient(NBS_CONFIG.url,NBS_CONFIG.key);
 let currentUser=null, products=[], category='all', cart=[];
 let lbUrls=[], lbIdx=0;
 let sharedHandled=false;
@@ -609,47 +607,40 @@ document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if
 $('loginOpen').onclick=()=>modal('loginModal');
 $('addOpen').onclick=()=>{$('productForm').reset();$('editId').value='';setSelectedPerks([]);$('productStatus').textContent='';$('formTitle').textContent='Новое объявление';modal('productModal')};
 $('cartOpen').onclick=()=>{renderCart();modal('cartModal')};
-$('logout').onclick=async()=>{try{await account.deleteSession({sessionId:'current'})}catch(e){}currentUser=null;setAdmin(false)};
+$('logout').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}currentUser=null;setAdmin(false)};
 
 function setAdmin(on){$('adminbar').classList.toggle('show',on);$('loginOpen').style.display=on?'none':'';render()}
-function err(e){return e?.message||'Произошла ошибка. Проверьте настройки Appwrite.'}
+function err(e){return e?.message||'Произошла ошибка. Проверьте настройки Supabase.'}
 
 async function checkSession(){
- try{
-  currentUser=await account.get();
-  if(currentUser.email!==NBS_CONFIG.adminEmail){
-   await account.deleteSession({sessionId:'current'});
-   currentUser=null;
-   throw Error('Этот аккаунт не является администратором.');
-  }
-  setAdmin(true);
- }catch(e){currentUser=null;setAdmin(false)}
+ const {data}=await sb.auth.getSession();
+ currentUser=data.session?.user||null;
+ if(currentUser&&currentUser.email!==NBS_CONFIG.adminEmail){await sb.auth.signOut();currentUser=null}
+ setAdmin(!!currentUser);
 }
 
 $('loginForm').onsubmit=async e=>{
  e.preventDefault();
  $('loginStatus').textContent='Выполняется вход…';
  try{
-  await account.createEmailPasswordSession({email:$('email').value.trim(),password:$('password').value});
-  currentUser=await account.get();
-  if(currentUser.email!==NBS_CONFIG.adminEmail){
-   await account.deleteSession({sessionId:'current'});
-   currentUser=null;
-   throw Error('Нет прав администратора.');
-  }
+  const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error)throw error;
+  currentUser=data.user;
+  if(currentUser.email!==NBS_CONFIG.adminEmail){await sb.auth.signOut();currentUser=null;throw Error('Нет прав администратора.')}
   modal('loginModal',false);$('password').value='';$('loginStatus').textContent='';setAdmin(true);
  }catch(ex){$('loginStatus').textContent=err(ex)}
 };
 
 async function loadProducts(){
  try{
-  const res=await db.listRows({databaseId:NBS_CONFIG.databaseId,tableId:NBS_CONFIG.tableId,queries:[Query.orderDesc('$createdAt'),Query.limit(100)]});
-  products=res.rows||[];
+  const {data,error}=await sb.from('ads').select('*').order('created_at',{ascending:false}).limit(1000);
+  if(error)throw error;
+  products=data.map(x=>({...x,$id:x.id}));
   render();
   focusSharedProduct();
  }catch(e){
   products=[];
-  $('products').innerHTML='<div class="empty">Каталог пока не подключён. Проверьте Database ID и Table ID в файле config.js и настройки доступа Appwrite.</div>';
+  $('products').innerHTML='<div class="empty">Каталог пока не подключён. Проверьте URL и ключ в файле config.js и настройки Supabase.</div>';
   $('count').textContent='';
  }
 }
@@ -732,7 +723,7 @@ function imageIds(value){
 
 function imageUrl(fileId){
  if(!fileId)return '';
- try{return storage.getFileView({bucketId:NBS_CONFIG.bucketId,fileId}).toString()}catch(e){return ''}
+ return sb.storage.from(NBS_CONFIG.bucket).getPublicUrl(fileId).data.publicUrl;
 }
 
 function imageUrls(p){return imageIds(p.img).map(imageUrl).filter(Boolean)}
@@ -846,10 +837,11 @@ function editProduct(p){
 async function deleteProduct(p){
  if(!confirm('Удалить объявление «'+p.title+'»?'))return;
  try{
-  await db.deleteRow({databaseId:NBS_CONFIG.databaseId,tableId:NBS_CONFIG.tableId,rowId:p.$id});
-  for(const fileId of imageIds(p.img)){
-   try{await storage.deleteFile({bucketId:NBS_CONFIG.bucketId,fileId})}catch(e){}
-  }
+  const {data,error}=await sb.from('ads').delete().eq('id',p.$id).select();
+  if(error)throw error;
+  if(!data.length)throw Error('Нет прав на удаление. Войдите заново.');
+  const files=imageIds(p.img);
+  if(files.length)await sb.storage.from(NBS_CONFIG.bucket).remove(files);
   await loadProducts();
  }catch(e){alert(err(e))}
 }
@@ -866,13 +858,10 @@ $('productForm').onsubmit=async e=>{
   for(let i=0;i<files.length;i++){
    $('productStatus').textContent=`Загружаем фото ${i+1} из ${files.length}…`;
    const file=files[i];
-   const uploaded=await storage.createFile({
-    bucketId:NBS_CONFIG.bucketId,
-    fileId:ID.unique(),
-    file,
-    permissions:[Permission.read(Role.any()),Permission.update(Role.user(currentUser.$id)),Permission.delete(Role.user(currentUser.$id))]
-   });
-   imageList.push(uploaded.$id);
+   const name=Date.now()+'-'+i+'.'+(file.name.split('.').pop()||'jpg').toLowerCase();
+   const {error}=await sb.storage.from(NBS_CONFIG.bucket).upload(name,file);
+   if(error)throw error;
+   imageList.push(name);
   }
   $('productStatus').textContent='Сохраняем объявление…';
   const data={
@@ -883,8 +872,9 @@ $('productForm').onsubmit=async e=>{
    type:$('pType').value.trim(),
    img:JSON.stringify(imageList)
   };
-  if(id)await db.updateRow({databaseId:NBS_CONFIG.databaseId,tableId:NBS_CONFIG.tableId,rowId:id,data});
-  else await db.createRow({databaseId:NBS_CONFIG.databaseId,tableId:NBS_CONFIG.tableId,rowId:ID.unique(),data,permissions:[Permission.read(Role.any()),Permission.update(Role.user(currentUser.$id)),Permission.delete(Role.user(currentUser.$id))]});
+  const q=id?sb.from('ads').update(data).eq('id',id):sb.from('ads').insert(data);
+  const {error}=await q.select().single();
+  if(error)throw error;
   modal('productModal',false);
   $('productStatus').textContent='';
   await loadProducts();

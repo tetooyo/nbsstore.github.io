@@ -1,11 +1,8 @@
-// Настройки NBS Store
-// Project ID и Endpoint указаны; секретные ключи и пароли сюда не добавляйте.
+// Настройки NBS Store. Секретные ключи (secret / service_role) и пароли сюда не добавляйте.
 window.NBS_CONFIG = {
-  endpoint: "https://fra.cloud.appwrite.io/v1",
-  projectId: "6b2e4cc5002443306274",
+  url: "https://tyimgjuamyuocpgixxll.supabase.co",
+  key: "sb_publishable_OB1BtYmQK59i1uSPEOzpVg_S4XQPuO7",
   adminEmail: "admin@nbs.store",
   whatsapp: "+7 776 353 0078",
-  databaseId: "Shop",
-  tableId: "6b2e4d85003bf99ba19a",
-  bucketId: "photos"
+  bucket: "photos"
 };
