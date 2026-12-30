@@ -430,7 +430,7 @@ main{max-width:1200px;margin:12px auto 0;padding:0 22px}
 
 .photo-wrap{position:relative;overflow:hidden}
 .photo{
-  height:155px;
+  height:auto;
   background:linear-gradient(135deg,#131d31,#0b111e);
   display:flex;align-items:center;justify-content:flex-start;
   color:var(--text-dim);overflow-x:auto;scroll-snap-type:x mandatory;
@@ -439,7 +439,7 @@ main{max-width:1200px;margin:12px auto 0;padding:0 22px}
 }
 .photo::-webkit-scrollbar{display:none}
 .photo img{
-  flex:0 0 100%;width:100%;height:100%;object-fit:cover;
+  flex:0 0 100%;width:100%;height:auto;object-fit:contain;display:block;
   scroll-snap-align:start;cursor:zoom-in;
 }
 .placeholder{font-size:40px;width:100%;display:flex;align-items:center;justify-content:center;opacity:.45}
@@ -684,7 +684,7 @@ footer{
   .count{font-size:10.5px;padding:2px 8px}
 
   .grid{grid-template-columns:1fr;gap:11px}
-  .photo{height:150px}
+  .photo{height:auto}
   .pbody{padding:10px 11px;gap:5px}
   .category{display:none}
   .pbody h3{font-size:15.5px;line-height:1.2}
